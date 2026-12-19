@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://truelong.app/sitemap.xml
