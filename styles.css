@@ -132,3 +132,4 @@ th { background: #F5EFE6; font-weight: 600; }
 .site-footer a:hover { color: var(--gold); }
 .site-footer .legal { max-width: var(--max); margin: 0 auto; padding: 18px 24px 32px; border-top: 1px solid rgba(233,220,198,.15); font-size: 13px; color: #9E9484; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-variant-numeric: lining-nums; }
 .page-index .nav .brand { visibility: hidden; }
+.site-footer .lang { display: inline-flex; align-items: center; gap: 6px; }
