@@ -133,3 +133,7 @@ th { background: #F5EFE6; font-weight: 600; }
 .site-footer .legal { max-width: var(--max); margin: 0 auto; padding: 18px 24px 32px; border-top: 1px solid rgba(233,220,198,.15); font-size: 13px; color: #9E9484; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-variant-numeric: lining-nums; }
 .page-index .nav .brand { visibility: hidden; }
 .site-footer .lang { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Bold, capital-letter background-check disclosure (Texas, Illinois, New Jersey internet dating safety laws: at least 12pt). */
+.disclosure { font-size: 16px; line-height: 1.5; margin: 0 0 12px; }
+.disclosure strong { font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
