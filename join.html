@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/Inter_400Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/PlayfairDisplay_600SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=f22c125d">
+<link rel="stylesheet" href="/styles.css?v=b5e01479">
 </head>
 <body class="page-join">
 <a class="skip" href="#main">Skip to content</a>
@@ -80,7 +80,10 @@
       <label for="email">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required>
       <label for="city">City and country</label>
-      <input id="city" name="city" type="text" maxlength="80" placeholder="Chicago, USA" required>
+      <div class="pick">
+        <input id="city" name="city" type="text" maxlength="80" placeholder="Start typing your city" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cities" required>
+        <ul id="cities" role="listbox" aria-label="Cities" hidden></ul>
+      </div>
       <fieldset>
         <legend>Your phone</legend>
         <div class="choices">
@@ -131,6 +134,68 @@
     $('test-row').hidden = f.phone.value !== 'android';
     $('iphone-note').hidden = f.phone.value !== 'iphone';
   });
+
+  // City suggestions. The lists are our own files, one for each first letter, so what people type goes nowhere else.
+  // Anything can still be typed by hand: small towns aren't on the list.
+  var box = $('cities'), lists = {}, active = -1;
+  function fold(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function close() { box.hidden = true; active = -1; f.city.setAttribute('aria-expanded', 'false'); f.city.removeAttribute('aria-activedescendant'); }
+  function choose(li) { f.city.value = li.textContent; close(); }
+  function mark(i) {
+    var rows = box.children;
+    active = (i + rows.length) % rows.length;
+    for (var n = 0; n < rows.length; n++) rows[n].setAttribute('aria-selected', n === active);
+    f.city.setAttribute('aria-activedescendant', rows[active].id);
+  }
+  function suggest() {
+    var q = fold(f.city.value), key = q[0];
+    if (!/^[a-z]/.test(q)) return close();
+    if (!lists[key]) {
+      lists[key] = [];
+      fetch('/cities/' + key + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (all) {
+        // "Bombay|Mumbai, India" is found by the old name and shows the new one.
+        lists[key] = all.map(function (line) { var p = line.split('|'), name = p[p.length - 1]; return { find: fold(p[1] ? p[0] + name.slice(name.indexOf(',')) : name), name: name }; });
+        if (document.activeElement === f.city) suggest();
+      }).catch(function () { delete lists[key]; });
+      return close();
+    }
+    var names = [];
+    for (var i = 0; i < lists[key].length && names.length < 5; i++) {
+      var c = lists[key][i];
+      if (c.find.indexOf(q) === 0 && names.indexOf(c.name) < 0) names.push(c.name);
+    }
+    if (!names.length || (names.length === 1 && names[0] === f.city.value)) return close();
+    box.textContent = '';
+    names.forEach(function (name, n) {
+      var li = document.createElement('li'), cut = name.indexOf(','), city = document.createElement('b');
+      li.id = 'city-' + n;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      city.textContent = cut < 0 ? name : name.slice(0, cut);
+      li.appendChild(city);
+      if (cut > 0) li.appendChild(document.createTextNode(name.slice(cut)));
+      box.appendChild(li);
+    });
+    active = -1;
+    f.city.removeAttribute('aria-activedescendant');
+    box.hidden = false;
+    f.city.setAttribute('aria-expanded', 'true');
+    // Keep the list above a phone's keyboard.
+    var view = window.visualViewport, bottom = view ? view.offsetTop + view.height : window.innerHeight;
+    var hidden = box.getBoundingClientRect().bottom + 12 - bottom;
+    if (hidden > 0) window.scrollBy({ top: Math.min(hidden, f.city.getBoundingClientRect().top - 40), behavior: 'smooth' });
+  }
+  f.city.addEventListener('input', suggest);
+  f.city.addEventListener('blur', close);
+  f.city.addEventListener('keydown', function (e) {
+    if (box.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark(e.key === 'ArrowDown' ? active + 1 : active < 0 ? -1 : active - 1); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); choose(box.children[active]); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+  });
+  // Pressing a row must not take the focus away first, or the list would close under the finger.
+  box.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  box.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) choose(li); });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
