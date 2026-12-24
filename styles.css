@@ -185,8 +185,9 @@ th { background: #F5EFE6; font-weight: 600; }
    Without animation (reduced motion) each one shows its finished state. */
 .feats { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; }
 .feats li { margin: 0; line-height: 1.35; }
-.feats li > b { display: block; margin-top: 9px; color: var(--white); font-weight: 600; font-size: 16px; }
-.feats li > span { display: block; color: #CDBFA8; font-size: 14px; }
+.about { margin-top: 9px; }
+.about b { display: block; color: var(--white); font-weight: 600; font-size: 16px; }
+.about span { display: block; color: #D8CBB5; font-size: 14px; line-height: 1.4; margin-top: 2px; }
 .scene { container-type: inline-size; aspect-ratio: 28 / 18; border-radius: 16px; overflow: hidden; position: relative; background: rgba(255,255,255,.06); border: 1px solid rgba(233,220,198,.16); }
 .scene > * { font-size: calc(100cqw / 28); position: absolute; inset: 0; margin: auto; }
 .slide { width: 24em; height: 6.4em; border-radius: 3.2em; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; animation: slide 4.5s ease-in-out infinite; }
@@ -248,14 +249,14 @@ th { background: #F5EFE6; font-weight: 600; }
 @media (max-width: 860px) {
   .join { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 8px 20px 56px; max-width: 520px; }
   .join-intro { text-align: center; }
-  .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin-top: 20px; text-align: center; }
-  .feats li > b { font-size: 15.5px; margin-top: 7px; }
-  .feats li > span { font-size: 13.5px; }
-  .scene { aspect-ratio: 28 / 17; }
+  .feats { grid-template-columns: minmax(0, 1fr); gap: 11px; margin-top: 20px; text-align: left; }
+  .feats li { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .about { margin: 0; }
+  .scene { border-radius: 13px; }
     .lock { width: 96px; height: 100px; margin: 0 auto 12px; }
   .lock-heart { width: 96px; }
   .lock-key { width: 20px; margin-left: -10px; top: 66px; }
   .join-card { padding: 26px 20px; }
 }
-@media (max-width: 359px) { .feats li > b { font-size: 14px; } .feats li > span { font-size: 12px; } }
+@media (max-width: 359px) { .feats li { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; } .about b { font-size: 15px; } .about span { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .lock.open .lock-heart, .lock.open .lock-key { animation-duration: .01s; animation-delay: 0s; } .scene * { animation: none !important; } }
